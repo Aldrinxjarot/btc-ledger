@@ -30,8 +30,35 @@ falling market, which are usually traps.
 The position is sold in full when the held asset's momentum turns
 negative, or when another asset's momentum leads it by more than
 3 points (a switch: sell now, the new leader can be bought after the
-cooldown). Two brakes limit churn: no normal exit within 16 steps
-(4 hours) of entry, and at least 8 steps (2 hours) between orders.
+cooldown). Two brakes limit churn: no normal exit within 12 steps
+(3 hours) of entry, and at least 12 steps (3 hours) between orders.
+
+## Revision (post-submission tuning pass)
+
+The first version spaced orders by 8 steps and locked a position for
+16 steps after entry. A parameter sweep over the practice window plus
+three stress windows (the series reversed, and the series drifted
+-16% and +16%) showed the two brakes stacked awkwardly: the 16-step
+lock-in kept the bot in positions whose momentum had already turned,
+while the 8-step cooldown still allowed fairly rapid re-entry. Both
+brakes are now a uniform 12 steps (3 hours): orders are spaced wider,
+and a normal exit may fire from step 12 after entry instead of being
+locked in until step 16. Every minimum-hold value from 8 to 12 gives
+identical results at a 12-step cooldown, so this is a plateau, not a
+knife-edge fit. Scores (final BTC x (1 - worst drawdown), exact-integer
+replica of the kit engine):
+
+| window   | before  | after   | worst DD before -> after |
+|----------|---------|---------|--------------------------|
+| practice | 1.02048 | 1.03597 | 3.09% -> 2.78%           |
+| reversed | 0.92708 | 0.92277 | 4.07% -> 4.29%           |
+| down-16% | 0.98730 | 0.98730 | 3.70% -> 3.70%           |
+| up+16%   | 1.03180 | 1.08468 | 2.92% -> 2.36%           |
+
+Practice final BTC rises 1.05302 -> 1.06557 on 6 trades instead of 8.
+The one cost is the reversed window (-0.0043), accepted for the larger
+gains on the practice and rising-drift windows and the unchanged
+falling-drift window.
 
 ## Drawdown guard
 

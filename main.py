@@ -11,8 +11,8 @@ filter and an equity drawdown guard.
   falling market is usually a trap).
 - Hold while the leader's momentum stays positive. Sell everything when
   its momentum turns negative, or when another asset's momentum beats it
-  by more than 3 points. No exit (except the guard) in the first 16 steps
-  after entry, and at least 8 steps between orders.
+  by more than 3 points. No exit (except the guard) in the first 12 steps
+  after entry, and at least 12 steps between orders.
 - Guard: if total holdings fall more than 4% below their running peak,
   sell everything and stay in BTC for 48 steps.
 
@@ -43,8 +43,16 @@ EXIT_TH = 0.0        # exit when the held asset's momentum goes negative
 REGIME_TH = 0.0      # median momentum of the three assets must exceed this
 POSITION_PCT = 80    # buy this percent of total holdings
 SWITCH_MARGIN = 0.03 # another asset must lead by this much to force a switch
-MIN_HOLD = 16        # steps after entry before a normal exit (4 hours)
-COOLDOWN = 8         # steps between any two orders (2 hours)
+MIN_HOLD = 12        # steps after entry before a normal exit (3 hours)
+COOLDOWN = 12        # steps between any two orders (3 hours)
+# Revision: both brakes were 16/8 steps. A sweep over the practice window
+# and three stress windows (reversed, -16% drift, +16% drift) showed the
+# 16-step lock-in overstayed turned positions while the 8-step cooldown
+# still allowed quick re-entry; a uniform 12 steps scored better on the
+# practice window (1.02048 -> 1.03597) and the rising-drift window, was
+# unchanged on the falling-drift window, and any MIN_HOLD in 8..12 gives
+# identical results at this cooldown, so the value sits on a plateau.
+# See STRATEGY.md, "Revision".
 DD_GUARD = 0.04      # sell all when equity is 4% under its peak
 GUARD_COOL = 48      # steps to stay in BTC after a guard exit (12 hours)
 DUST = 0.01          # positions under 1% of equity count as flat
